@@ -5,6 +5,7 @@
    свои книги (EPUB). Данные — таблицы t_* в общем Supabase (supabase/001_tavern.sql). Уроки и словарь — файлы lessons/, data/. */
 const $=s=>document.querySelector(s);
 const main=$("#main"),sheet=$("#sheet");
+new ResizeObserver(()=>document.documentElement.style.setProperty("--head",$("#top").offsetHeight+"px")).observe($("#top")); // под шапкой закрепляется поиск
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem("tav:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("tav:"+k,JSON.stringify(v))}catch(e){}}};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -235,7 +236,7 @@ function vLessons(){
 }
 let wq="";
 function vWords(){
-  main.innerHTML=`<div class="toolbar"><input id="wq" type="search" placeholder="🔍" value="${esc(wq)}" aria-label="Поиск"><button class="btn" id="trainW" title="Тренировка">🎴</button><button class="btn" id="addW" title="Добавить слово">＋</button></div>
+  main.innerHTML=`<div class="toolbar stick"><input id="wq" type="search" placeholder="🔍" value="${esc(wq)}" aria-label="Поиск"><button class="btn" id="trainW" title="Тренировка">🎴</button><button class="btn" id="addW" title="Добавить слово">＋</button></div>
     <section class="sec"><h2 id="wcount"></h2><div class="list" id="wlist"></div></section>`;
   const draw=()=>{
     const q=wq.trim().toLowerCase();
@@ -488,7 +489,7 @@ function vExercise(top){
   main.innerHTML=top+`<div class="xbar"><div class="bar"><i style="width:${done/total*100}%"></i></div><span class="meta">${done} / ${total}</span></div>
     <section class="xbox">${prompt}</section>
     <div class="opts">${x.opts.map((o,i)=>`<button class="opt ${x.t==="gap"?"en":""} ${!answered?"":o===x.w?"ok":o===x.pick?"bad":""}" data-o="${i}" ${answered?"disabled":""}>${esc(x.t==="tr"?o.tr:optText(o,x.w))}</button>`).join("")}</div>
-    <div class="foot"><span class="meta">${answered&&!right?`<span title="Вернётся в конце">↻</span>`:""}</span><button class="btn pri" id="next" style="visibility:${answered&&!right?"visible":"hidden"}">Дальше</button></div>`;
+    <div class="foot"><span class="meta">${answered&&!right?`<span class="redo" title="Вернётся в конце">↻</span>`:""}</span><button class="btn pri" id="next" style="visibility:${answered&&!right?"visible":"hidden"}">Дальше</button></div>`;
   main.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
     x.pick=x.opts[+b.dataset.o];
     if(x.pick!==x.w)m.ex.push({...x,pick:null,redo:true,opts:shuffle(x.opts)});
@@ -551,6 +552,7 @@ function openWord(span,src){
     <div class="srow"><a class="btn" target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=ru&op=translate&text=${encodeURIComponent(raw)}" title="Переводчик">🌐</a>
       <button class="btn ${marked?"on":""}" id="unk">❓ Не понимаю</button></div></div>`;
   sheet.hidden=false;document.body.classList.add("has-sheet");
+  const over=span.getBoundingClientRect().bottom-sheet.getBoundingClientRect().top;if(over>-8)scrollBy(0,over+40); // окошко не закрывает слово
   $("#sx").onclick=closeSheet;
   $("#unk").onclick=async()=>{
     $("#unk").disabled=true;

@@ -86,6 +86,8 @@ button.row:hover{background:var(--surface-2)}
 .toolbar{display:flex;gap:8px;align-items:center}
 .toolbar input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 12px;min-height:40px}
 
+.toolbar.stick{position:sticky;top:calc(var(--head,120px) + env(safe-area-inset-top,0px));z-index:4;background:var(--bg);padding-block:6px;margin-block:-6px}
+
 /* верхняя полоса в уроке / повторении / книге */
 .topbar{display:flex;align-items:center;gap:8px;min-height:40px;position:sticky;top:calc(55px + env(safe-area-inset-top,0px));z-index:4;background:var(--bg);padding-block:4px;margin-block:-4px}
 .topbar .tt{font-weight:700;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -97,6 +99,7 @@ button.row:hover{background:var(--surface-2)}
 .steps .cur{background:var(--accent);color:var(--accent-ink)}
 .foot{display:flex;align-items:center;gap:10px;justify-content:flex-end;min-height:44px}
 .foot .meta{margin-right:auto}
+.redo{display:block;font-size:30px;line-height:1;font-weight:700;color:var(--accent)}
 
 /* карточка повторения: размер постоянный */
 .rcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);height:360px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;overflow:auto}
@@ -133,9 +136,10 @@ button.row:hover{background:var(--surface-2)}
 .xe{font-size:34px}
 .xs{font-size:19px;line-height:1.5}
 .gap{display:inline-block;border-bottom:2px solid var(--accent);color:var(--accent)}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts .opt{padding-block:8px;line-height:1.3}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:76px}
 .opt{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;min-height:56px;font-weight:600;text-align:center}
-.opt:hover:not(:disabled){border-color:var(--accent)}
+@media (hover:hover){.opt:hover:not(:disabled){border-color:var(--accent)}}
 .opt.en{font-size:17px}
 .opt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);opacity:1}
 .opt.bad{background:var(--danger-bg);border-color:var(--danger);color:var(--danger);opacity:1}
