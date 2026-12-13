@@ -209,6 +209,16 @@ button.row:hover{background:var(--surface-2)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;max-width:calc(100% - 32px);box-shadow:var(--shadow)}
 body.has-sheet .toast{bottom:220px}
 
+/* Песни: английский и русский построчно (на телефоне — перевод под строкой) */
+.reader.lyr{padding:8px 0;line-height:1.5;margin-top:10px}
+.lyr .ln{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:3px 18px}
+.lyr .ln p{margin:0}
+.lyr .ru{color:var(--muted);font-size:.88em;align-self:start}
+.lyr .sec{padding:12px 18px 2px;font:700 11.5px var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+.lyr .sec:first-child{padding-top:4px}
+.lyr .lgap{height:12px}
+.topbar .tt .meta{font-weight:500}
+
 @media (max-width:420px){
   .rbtns{grid-template-columns:repeat(2,1fr)}
   .rbtns.three{grid-template-columns:repeat(3,1fr)}
@@ -216,6 +226,9 @@ body.has-sheet .toast{bottom:220px}
   .rbtns:not(.three):not(.two){min-height:124px;align-content:start}
   .rbtns.two{grid-template-columns:1fr 1fr;min-height:124px;align-content:start}
   .reader{padding:4px 14px;font-size:var(--read-fs,17.5px)}
+  .lyr .ln{grid-template-columns:1fr;gap:0;padding:4px 14px}
+  .lyr .ru{font-size:.78em;margin-bottom:3px}
+  .lyr .sec{padding-inline:14px}
   .steps button{font-size:10.5px}
   .hero{flex-wrap:wrap}
   .hbtns{flex:1 0 100%}

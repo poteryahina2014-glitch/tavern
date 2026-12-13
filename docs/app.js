@@ -97,8 +97,9 @@ async function all(t,key="id",more=q=>q){
 const noTable=e=>/^(42P01|PGRST205)$/.test(e&&e.code||""); // таблиц правда нет — SQL ещё не запускали
 async function load(){
   try{
-    const [cards,texts,lessons,books,log]=await Promise.all([all("t_cards"),all("t_texts"),all("t_lessons","lesson"),all("t_books"),all("t_log","id",q=>q.gte("day",addDays(today(),-30)))]);
-    S={cards,texts,lessons,books,log};
+    const [cards,texts,lessons,books,log,songs]=await Promise.all([all("t_cards"),all("t_texts"),all("t_lessons","lesson"),all("t_books"),all("t_log","id",q=>q.gte("day",addDays(today(),-30))),
+      all("t_songs").catch(e=>{if(noTable(e))return[];throw e})]); // песни — с 13.12.2026: таблицы ещё нет — раздел пустой
+    S={cards,texts,lessons,books,log,songs};
     render();loadBig();
   }catch(e){
     console.error(e);
@@ -189,8 +190,8 @@ function render(){
   const n=dueCards().length,cnt=$("#cntDue");cnt.hidden=!n;cnt.textContent=n;
   $("#tabs").hidden=!!mode;
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===tab));
-  if(mode)return ({review:vReview,lesson:vLesson,read:vRead,book:vBook})[mode.k]();
-  ({today:vToday,lessons:vLessons,words:vWords,books:vBooks})[tab]();
+  if(mode)return ({review:vReview,lesson:vLesson,read:vRead,book:vBook,song:vSong})[mode.k]();
+  ({today:vToday,lessons:vLessons,words:vWords,books:vBooks,songs:vSongs})[tab]();
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;ls.set("tab",tab);if(tab!=="words")wq="";render();scrollTo(0,0)});
 // второе нажатие сразу после смены экрана не считается: на месте нажатой кнопки уже другая (двойной щелчок «Показать» оценивал слово)
@@ -524,10 +525,12 @@ async function finishEx(l){
 /* ---------- читалка: щелчок по слову → перевод, «не понимаю» → карточка ---------- */
 function reader(paras,o={}){
   const lw=new Set(o.words||[]);
-  return `<article class="reader en">${paras.map(p=>`<p>${esc(p).replace(/[A-Za-z]+(?:['’][A-Za-z]+)*/g,t=>{
-    const fs=forms(t),cls=fs.some(f=>lw.has(f))?" lw":"";
-    return `<span class="w${cls}" data-w="${esc(t)}">${t}</span>`})}</p>`).join("")}</article>`;
+  return `<article class="reader en">${paras.map(p=>`<p>${wordsOf(p,lw)}</p>`).join("")}</article>`;
 }
+// каждое английское слово — в <span class="w"> для щелчка; lw — слова урока (подчёркнуты)
+const wordsOf=(text,lw=new Set())=>esc(text).replace(/[A-Za-z]+(?:['’][A-Za-z]+)*/g,t=>{
+  const cls=forms(t).some(f=>lw.has(f))?" lw":"";
+  return `<span class="w${cls}" data-w="${esc(t)}">${t}</span>`});
 function bindReader(src){
   const art=main.querySelector(".reader");
   // уже отмеченные в этом чтении
@@ -589,6 +592,22 @@ function vRead(){
   bindReader(m.ref);
   $("#lx").onclick=quit;
   bindRate(async r=>{await rateText(m.ref,`${l.n}. ${l.title}`,r);quit()});
+}
+
+/* ---------- песни: английский и русский построчно; вносит Claude (tools/songs.py), щелчок по слову — как в читалке ---------- */
+function vSongs(){
+  const ss=[...S.songs].sort((a,b)=>a.title.localeCompare(b.title));
+  main.innerHTML=`<div class="toolbar"><span class="meta">🎵 ${ss.length}</span></div>
+    <div class="list">${ss.length?ss.map(s=>`<button class="row" data-song="${s.id}"><span class="ic">🎵</span><span class="tx"><span class="nm en">${esc(s.title)}</span><span class="meta">${esc(s.artist||"")}</span></span></button>`).join(""):`<div class="row meta">—</div>`}</div>`;
+  main.querySelectorAll("[data-song]").forEach(x=>x.onclick=()=>go({k:"song",id:x.dataset.song,unk:new Map()}));
+}
+function vSong(){
+  const m=mode,s=S.songs.find(x=>x.id===m.id);if(!s)return quit();
+  main.innerHTML=`<div class="topbar"><button class="icon" id="lx" title="Закрыть">✕</button><span class="tt"><span class="en">${esc(s.title)}</span> <span class="meta">${esc(s.artist||"")}</span></span></div>
+    <article class="reader lyr">${(s.lines||[]).map(x=>x.s?`<div class="sec">${esc(x.s)}</div>`:x.g?`<div class="lgap"></div>`
+      :`<div class="ln"><p class="en">${wordsOf(x.e||"")}</p><span class="ru">${esc(x.r||"")}</span></div>`).join("")}</article>`;
+  bindReader(`song:${s.id}`);
+  $("#lx").onclick=quit;
 }
 
 /* ---------- книги (EPUB) ---------- */
@@ -775,6 +794,7 @@ const HELP=[
 ["Читалка","Щёлкни на любое слово — внизу появится перевод (если слово есть в словаре или в твоих карточках) и кнопка 🌐 переводчика. <b>❓ Не понимаю</b>: если слова ещё нет в карточках, оно станет карточкой вместе с предложением из текста (перевод можно вписать сразу или потом в «Слова»); если уже есть — начнёт приходить чаще. Повторный щелчок по «Не понимаю» снимает отметку. Если слово стоит в изменённой форме (went), видно и начальное («→ go — идти»), карточка будет на него. Подчёркнутые слова — слова урока."],
 ["Перечитывание текстов","После каждого текста ты отмечаешь, насколько он понятен. 😕 не поняла — текст вернётся завтра, 🤔 частично — через 3 дня, 😊 понятно — через неделю, потом всё реже. Тексты, которые пора перечитать, — на «Сегодня» в разделе «Перечитать». Как с песней: раз за разом понятно всё больше."],
 ["Ассоциация 💭","У каждой карточки есть поле «Ассоциация»: что тебе напоминает это слово — строчка из песни, сцена из игры или книги, картинка в голове. Она видна после «Показать». Изменить — щёлкнуть на 💭 или открыть слово в «Слова»."],
+["Песни 🎵","Песни, по которым учишь английский: английский текст и перевод идут построчно, золотом — части песни (куплет, припев). На телефоне перевод стоит под строкой, на компьютере — рядом. Щёлкни на слово — перевод и <b>❓ Не понимаю</b>, как в читалке: слово станет карточкой в «Слова», примером будет строчка песни. Новую песню добавляет Claude: пришли ему таблицу «English | Перевод» или попроси найти перевод."],
 ["Книги","＋ EPUB — загрузить книгу на английском (файл EPUB). Книга раскладывается по главам и хранится только в твоей базе. Читать — как в уроке: перевод по щелчку, ❓ не понимаю. Длинные главы поделены на части примерно по 5 минут чтения (около 450 слов): вверху видно «часть 2 / 5» и примерное время. ‹ › — листать части и главы. В конце части — оценка, и открывается следующая; каждая часть возвращается на перечитывание отдельно. Место, где остановилась, запоминается. 🗑 внизу главы — удалить книгу (карточки слов останутся)."],
 ["Тренировка 🎴","Кнопка 🎴 на «Сегодня» — повторить слова в любой момент, не дожидаясь срока: до 20 слов, сначала те, что чаще забываешь. В «Слова» 🎴 тренирует найденные поиском слова (например, набери «fae»). Тренировка не сдвигает сроки, только «Не помню» делает слово чаще."],
 ["Картинки и смайлики","У слов из уроков — нарисованные картинки. Для остальных можно выбрать смайлик в окне слова (полоска под полем «Смайлик») или вписать любой свой."],
