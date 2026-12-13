@@ -604,8 +604,9 @@ function vSongs(){
 function vSong(){
   const m=mode,s=S.songs.find(x=>x.id===m.id);if(!s)return quit();
   main.innerHTML=`<div class="topbar"><button class="icon" id="lx" title="Закрыть">✕</button><span class="tt"><span class="en">${esc(s.title)}</span> <span class="meta">${esc(s.artist||"")}</span></span></div>
-    <article class="reader lyr">${(s.lines||[]).map(x=>x.s?`<div class="sec">${esc(x.s)}</div>`:x.g?`<div class="lgap"></div>`
-      :`<div class="ln"><p class="en">${wordsOf(x.e||"")}</p><span class="ru">${esc(x.r||"")}</span></div>`).join("")}</article>`;
+    <article class="reader lyr">${(()=>{let k=0; // заливка строк по очереди, с каждой части — заново
+      return (s.lines||[]).map(x=>x.s||x.g?(k=0,x.s?`<div class="sec">${esc(x.s)}</div>`:`<div class="lgap"></div>`)
+      :`<div class="ln${k++%2?" alt":""}"><p class="en">${wordsOf(x.e||"")}</p><span class="ru">${esc(x.r||"")}</span></div>`).join("")})()}</article>`;
   bindReader(`song:${s.id}`);
   $("#lx").onclick=quit;
 }

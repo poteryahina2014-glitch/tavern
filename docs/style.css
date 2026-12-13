@@ -211,7 +211,8 @@ body.has-sheet .toast{bottom:220px}
 
 /* Песни: английский и русский построчно (на телефоне — перевод под строкой) */
 .reader.lyr{padding:8px 0;line-height:1.5;margin-top:10px}
-.lyr .ln{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:3px 18px}
+.lyr .ln{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:5px 18px}
+.lyr .ln.alt{background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface))}
 .lyr .ln p{margin:0}
 .lyr .ru{color:var(--muted);font-size:.88em;align-self:start}
 .lyr .sec{padding:12px 18px 2px;font:700 11.5px var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
@@ -226,8 +227,8 @@ body.has-sheet .toast{bottom:220px}
   .rbtns:not(.three):not(.two){min-height:124px;align-content:start}
   .rbtns.two{grid-template-columns:1fr 1fr;min-height:124px;align-content:start}
   .reader{padding:4px 14px;font-size:var(--read-fs,17.5px)}
-  .lyr .ln{grid-template-columns:1fr;gap:0;padding:4px 14px}
-  .lyr .ru{font-size:.78em;margin-bottom:3px}
+  .lyr .ln{grid-template-columns:1fr;gap:0;padding:5px 14px}
+  .lyr .ru{font-size:.78em}
   .lyr .sec{padding-inline:14px}
   .steps button{font-size:10.5px}
   .hero{flex-wrap:wrap}
