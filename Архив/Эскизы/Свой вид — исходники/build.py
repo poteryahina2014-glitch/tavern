@@ -1,5 +1,5 @@
 import re,json,io,urllib.parse
-P="D:/Юля/Projects/Таверна/";D=P+"docs/";S=P+"Эскизы/Свой вид — исходники/"
+P="D:/Юля/Projects/Таверна/";D=P+"docs/";S=P+"Архив/Эскизы/Свой вид — исходники/"
 r=lambda f:io.open(f,encoding="utf-8").read()
 def sub(s,a,b):
     assert s.count(a)==1,(a[:60],s.count(a));return s.replace(a,b)
@@ -55,5 +55,5 @@ for w in W:
 data["data/dict.json"]={"w":{k:v for k,v in big["w"].items() if k in B},"f":{k:v for k,v in big["f"].items() if k in B}}
 esc=lambda o:json.dumps(o,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
 out=r(S+"оболочка.html").replace("__DATA__",esc(data)).replace("__TPL__",esc(html))
-io.open(P+"Эскизы/Свой вид.html","w",encoding="utf-8",newline="\n").write(out)
+io.open(P+"Архив/Эскизы/Свой вид.html","w",encoding="utf-8",newline="\n").write(out)
 print(len(out.encode())//1024,"KB, слов словаря",len(data["data/dict.json"]["w"]))

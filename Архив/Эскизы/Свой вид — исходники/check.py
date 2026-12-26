@@ -2,7 +2,7 @@
 import sys,pathlib,re,io
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
-O=pathlib.Path(sys.argv[1]);U=pathlib.Path("D:/Юля/Projects/Таверна/Эскизы/Свой вид.html").as_uri()
+O=pathlib.Path(sys.argv[1]);U=pathlib.Path("D:/Юля/Projects/Таверна/Архив/Эскизы/Свой вид.html").as_uri()
 LIB=r"""()=>{const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
 const px=(s,b)=>{c.clearRect(0,0,1,1);if(b){c.fillStyle=`rgb(${b})`;c.fillRect(0,0,1,1)}c.fillStyle=s;c.fillRect(0,0,1,1);const d=c.getImageData(0,0,1,1).data;return [d[0],d[1],d[2]]};
 const lum=a=>{const f=a.map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*f[0]+.7152*f[1]+.0722*f[2]};
