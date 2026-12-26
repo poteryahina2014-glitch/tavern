@@ -5,6 +5,8 @@
    свои книги (EPUB). Данные — таблицы t_* в общем Supabase (supabase/001_tavern.sql). Уроки и словарь — файлы lessons/, data/. */
 const $=s=>document.querySelector(s);
 const main=$("#main"),sheet=$("#sheet");
+// плавность — motion.js; не загрузилась — всё работает без неё
+const no=()=>{},MO=window.MO||{before:no,after:no,opened:no,closed:no,sheetIn:no,sheetOut:no,toastIn:no,toastOut:el=>el.remove()};
 new ResizeObserver(()=>document.documentElement.style.setProperty("--head",$("#top").offsetHeight+"px")).observe($("#top")); // под шапкой закрепляется поиск
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem("tav:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("tav:"+k,JSON.stringify(v))}catch(e){}}};
@@ -184,7 +186,17 @@ function authErr(m){
 }
 
 /* ---------- отрисовка ---------- */
-function render(){
+// рисовать экран или его часть — через paint: старое место запомнили, нарисовали, новое приехало (вложенные рисования — одним движением)
+let painting=0;
+const spot=()=>{const m=mode;return {tab,key:m?m.k+(m.id||m.ref||""):"",i:m?m.i??m.xi:0,step:m?(m.k==="book"?m.n*1000+(m.p<0?999:m.p):m.step||0):0,
+  shown:!!m&&(m.shown||m.step===1&&!!m.ex[m.xi]&&m.ex[m.xi].pick!=null),wait:!!m&&m.k==="book"&&!m.ch}};
+function paint(f){
+  const w=painting?null:MO.before(main);painting++;
+  try{f()}finally{painting--}
+  if(!painting)MO.after(main,w,spot());
+}
+const render=()=>paint(draw);
+function draw(){
   if(!S)return;
   closeSheet();
   const n=dueCards().length,cnt=$("#cntDue");cnt.hidden=!n;cnt.textContent=n;
@@ -292,8 +304,8 @@ function vReview(){
   </section>
   <div class="rbtns${m.practice&&m.shown?" two":""}">${m.shown&&m.practice?GT.map(([t,cl,g])=>`<button class="btn ${cl}" data-g="${g}">${t}<small></small></button>`).join(""):m.shown?GR.map(([t,cl],g)=>`<button class="btn ${cl}" data-g="${g}">${t}<small>${m.again.has(c.id)?"":ivlLabel(nextCard(c,g).ivl)}</small></button>`).join(""):`<button class="btn pri wide" id="show">Показать</button>`}</div>`;
   $("#rx").onclick=quit;
-  $("#rnote").onclick=()=>editCard(c,()=>vReview());
-  if(!m.shown)$("#show").onclick=()=>{m.shown=true;freeze();vReview()};
+  $("#rnote").onclick=()=>editCard(c,()=>paint(vReview));
+  if(!m.shown)$("#show").onclick=()=>{m.shown=true;freeze();paint(vReview)};
   else main.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>grade(c,+b.dataset.g));
 }
 async function grade(c,g){
@@ -305,12 +317,12 @@ async function grade(c,g){
     sb.from("t_log").insert({card_id:c.id,grade:g}).then(r=>{if(!r.error)S.log.push({day:today(),card_id:c.id,grade:g})});
   }
   if(g===0&&!m.again.has(c.id)){m.again.add(c.id);m.q.push(c.id)}
-  m.i++;m.shown=false;freeze(350);vReview(); // меньше, чем после «Показать»: здесь быстрое нажатие бывает нарочно
+  m.i++;m.shown=false;freeze(350);paint(vReview); // меньше, чем после «Показать»: здесь быстрое нажатие бывает нарочно
 }
 document.addEventListener("keydown",e=>{
-  if(!mode||mode.k!=="review"||$(".modal")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(!mode||mode.k!=="review"||$("#modalRoot .modal")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   if((e.repeat||frozen())&&/^([ 1-4]|Enter)$/.test(e.key))return e.preventDefault();
-  if(e.key===" "||e.key==="Enter"){if(!mode.shown&&mode.i<mode.q.length){e.preventDefault();mode.shown=true;freeze();vReview()}}
+  if(e.key===" "||e.key==="Enter"){if(!mode.shown&&mode.i<mode.q.length){e.preventDefault();mode.shown=true;freeze();paint(vReview)}}
   else if(mode.shown&&/^[1-4]$/.test(e.key)){const c=S.cards.find(x=>x.id===mode.q[mode.i]);let g=+e.key-1;if(mode.practice){if(g>1)return;g=g?2:0}if(c)grade(c,g)}
 });
 
@@ -377,7 +389,7 @@ function toStep(n){
   }
   if(n>=3&&!m.qs)m.qs=l.questions.map(q=>({...q,ord:shuffle(q.o.map((_,i)=>i)),pick:null}));
   m.step=n;m.max=Math.max(m.max,n);
-  closeSheet();freeze();vLesson();scrollTo(0,0);
+  closeSheet();freeze();paint(vLesson);scrollTo(0,0);
   if(m.step===2)toPar(m.par);
 }
 function vLesson(){
@@ -399,7 +411,7 @@ function vLesson(){
     const done=m.qs.every(q=>q.pick!=null),right=m.qs.filter(q=>q.pick===q.a).length;
     main.innerHTML=top+m.qs.map((q,qi)=>`<section class="qbox"><div class="q en">${esc(q.q)}</div>${q.ord.map(i=>`<button class="opt en ${q.pick==null?"":i===q.a?"ok":i===q.pick?"bad":""}" data-q="${qi}" data-i="${i}" ${q.pick!=null?"disabled":""}>${esc(q.o[i])}</button>`).join("")}</section>`).join("")
       +`<div class="foot"><span class="meta">${done?`✔ ${right} / ${m.qs.length}`:""}</span><button class="btn pri" id="next" ${done?"":"disabled"}>Дальше</button></div>`;
-    main.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{m.qs[+b.dataset.q].pick=+b.dataset.i;const y=scrollY;vLesson();scrollTo(0,y)});
+    main.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{m.qs[+b.dataset.q].pick=+b.dataset.i;const y=scrollY;paint(vLesson);scrollTo(0,y)});
     $("#next").onclick=()=>toStep(4);
   }else{
     main.innerHTML=top+rateBox(m.unk.size);
@@ -494,16 +506,16 @@ function vExercise(top){
   main.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
     x.pick=x.opts[+b.dataset.o];
     if(x.pick!==x.w)m.ex.push({...x,pick:null,redo:true,opts:shuffle(x.opts)});
-    vLesson();
-    if(x.pick===x.w)setTimeout(()=>{if(mode===m&&m.step===1&&m.ex[m.xi]===x){m.xi++;vLesson()}},650);
+    paint(vLesson);
+    if(x.pick===x.w)setTimeout(()=>{if(mode===m&&m.step===1&&m.ex[m.xi]===x){m.xi++;paint(vLesson)}},650);
   });
-  $("#next").onclick=()=>{m.xi++;vLesson()};
+  $("#next").onclick=()=>{m.xi++;paint(vLesson)};
   return true;
 }
 // на компьютере: 1–4 — вариант, Enter или пробел — «Дальше» (на словах и в упражнениях; в истории Enter не пролистывает главу)
 document.addEventListener("keydown",e=>{
   const m=mode;
-  if(!m||m.k!=="lesson"||m.step>1||$(".modal")||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(!m||m.k!=="lesson"||m.step>1||$("#modalRoot .modal")||e.ctrlKey||e.altKey||e.metaKey)return;
   let b=null;
   if(e.key==="Enter"||e.key===" ")b=$("#next");
   else if(m.step===1&&/^[1-4]$/.test(e.key))b=main.querySelector(`[data-o="${e.key-1}"]`);
@@ -554,8 +566,9 @@ function openWord(span,src){
     <div class="meta smeta">${c?`🗝️ ${dueLabel(c.due)}`:""}</div>
     <div class="srow"><a class="btn" target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=ru&op=translate&text=${encodeURIComponent(raw)}" title="Переводчик">🌐</a>
       <button class="btn ${marked?"on":""}" id="unk">❓ Не понимаю</button></div></div>`;
-  sheet.hidden=false;document.body.classList.add("has-sheet");
+  const first=sheet.hidden;sheet.hidden=false;document.body.classList.add("has-sheet");
   const over=span.getBoundingClientRect().bottom-sheet.getBoundingClientRect().top;if(over>-8)scrollBy(0,over+40); // окошко не закрывает слово
+  if(first)MO.sheetIn(sheet);
   $("#sx").onclick=closeSheet;
   $("#unk").onclick=async()=>{
     $("#unk").disabled=true;
@@ -578,7 +591,7 @@ function openWord(span,src){
     }catch(e){$("#unk").disabled=false}
   };
 }
-function closeSheet(){sheet.hidden=true;sheet.innerHTML="";document.body.classList.remove("has-sheet");main.querySelectorAll(".w.sel").forEach(x=>x.classList.remove("sel"))}
+function closeSheet(){if(!sheet.hidden)MO.sheetOut(sheet);sheet.hidden=true;sheet.innerHTML="";document.body.classList.remove("has-sheet");main.querySelectorAll(".w.sel").forEach(x=>x.classList.remove("sel"))}
 
 /* ---------- перечитать текст ---------- */
 function openText(ref){
@@ -834,15 +847,16 @@ function openModal(html,cls="",dirty=null){
   $("#modalRoot").innerHTML=`<div class="back"><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div></div>`;
   $("#modalRoot .back").addEventListener("mousedown",e=>{if(e.target.classList.contains("back")){e.preventDefault();leaveModal()}});
   const f=$("#modalRoot [autofocus]");if(f)f.focus();
+  MO.opened($("#modalRoot .back"));
 }
-function closeModal(){modalDirty=null;$("#modalRoot").innerHTML=""}
+function closeModal(){modalDirty=null;MO.closed($("#modalRoot .back"));$("#modalRoot").innerHTML=""}
 function leaveModal(){if(modalDirty&&modalDirty()&&!confirm("Закрыть без сохранения?"))return;closeModal()}
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape"||e.repeat)return;
-  if($(".modal"))leaveModal();else if(!sheet.hidden)closeSheet();else if(mode)quit();
+  if($("#modalRoot .modal"))leaveModal();else if(!sheet.hidden)closeSheet();else if(mode)quit();
 });
 let tt;
-function toast(msg){let el=$(".toast");if(!el){el=document.createElement("div");el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=msg;clearTimeout(tt);tt=setTimeout(()=>el.remove(),/^Не удалось/.test(msg)?7000:2600)}
+function toast(msg){let el=$(".toast");const isNew=!el;if(isNew){el=document.createElement("div");el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=msg;MO.toastIn(el,isNew);clearTimeout(tt);tt=setTimeout(()=>MO.toastOut(el),/^Не удалось/.test(msg)?7000:2600)}
 
 /* ---------- старт ---------- */
 (async()=>{

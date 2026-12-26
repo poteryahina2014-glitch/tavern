@@ -1,8 +1,8 @@
 // Нужен, чтобы приложение устанавливалось на телефон и открывалось без интернета (список — из последней загрузки страницы).
 // Свои файлы — сначала из сети, мимо кэша браузера (GitHub Pages кэширует на 10 минут), без сети — из кэша.
 // Запросы к Supabase не трогаем.
-const CACHE = 'tavern-v10';
-const SHELL = ['./', 'index.html', 'style.css', 'errlog.js', 'app.js', 'config.js', 'version.js', 'manifest.json', 'icons/icon-192.png', 'data/core.json', 'data/irr.json', 'lessons/index.json',
+const CACHE = 'tavern-v11';
+const SHELL = ['./', 'index.html', 'style.css', 'motion.css', 'errlog.js', 'motion.js', 'app.js', 'config.js', 'version.js', 'manifest.json', 'icons/icon-192.png', 'data/core.json', 'data/irr.json', 'lessons/index.json',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.76.1/dist/umd/supabase.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'];
 
 self.addEventListener('install', e => {
