@@ -1,0 +1,140 @@
+/* Три вида Таверны. Устройство и размеры — style.css; здесь цвета, шрифт и одна своя примета у каждого.
+   Шрифт книги (Literata) у всех один: его уже проверила долгим чтением. */
+:root:not([data-look=now]){--danger-ink:#fff}
+:root:not([data-look=now]) header{--surface:var(--band);--ink:var(--band-ink);--surface-2:color-mix(in srgb,var(--band-ink) 14%,var(--band));--muted:color-mix(in srgb,var(--band-ink) 92%,var(--band));background:var(--band);color:var(--band-ink);border-bottom-color:var(--band)}
+:root:not([data-look=now]) body::before{background:var(--band)}
+:root:not([data-look=now]) :is(.g1){color:var(--warn-ink)}
+:root:not([data-look=now]) .lyr .sec{color:var(--warn-ink)}
+:root:not([data-look=now]) .brand i{font-size:0;background:none;width:32px}
+:root:not([data-look=now]) .brand i::before{content:"";width:30px;height:30px;background:var(--mark,var(--band-ink));-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+:root:not([data-look=now]) .tabs button b{font-size:0;display:block;height:23px}
+:root:not([data-look=now]) .tabs button b::before{content:"";display:block;width:22px;height:22px;background:var(--tab-ic,currentColor);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+[data-tab=today]{--i:@@candle@@}[data-tab=lessons]{--i:@@scroll@@}[data-tab=words]{--i:@@key@@}[data-tab=books]{--i:@@books@@}[data-tab=songs]{--i:@@note@@}
+:root:not([data-look=now]) .tabs button[aria-pressed=true]{background:var(--page);color:var(--page-ink)}
+:root:not([data-look=now]) :is(.sec>h2,.modal h2,.brand,.hnum,.acard h2){letter-spacing:0}
+:root:not([data-look=now]) .sec>h2{color:var(--ink)}
+:root:not([data-look=now]) .rcard{position:relative}
+:root:not([data-look=now]) .rcard>*{position:relative;z-index:1}
+:root:not([data-look=now]) .rword{margin-top:8px}
+:root:not([data-look=now]) .rbtns small{opacity:1}
+:root:not([data-look=now]) :is(.b-now){color:var(--now-ink,var(--accent))}
+:root:is([data-palette=sage],[data-palette=night]):not([data-look=now]){--now-ink:var(--ink)}
+@media (max-width:420px){:root:not([data-look=now]) .rcard{height:376px}}
+/* только в эскизе: у телефона нет полосы прокрутки сбоку */
+@media (max-width:500px){html{scrollbar-gutter:auto!important;scrollbar-width:none}}
+/* книги — обложками */
+:root:not([data-look=now]) [data-book] .ic{font-size:0;width:44px;height:62px;border-radius:3px 7px 7px 3px;background:var(--cv,var(--c1));box-shadow:inset 5px 0 0 rgba(0,0,0,.22),inset 6px 0 0 rgba(255,255,255,.2),0 2px 5px rgba(0,0,0,.22)}
+:root:not([data-look=now]) [data-book]:nth-child(3n+2) .ic{--cv:var(--c2)}
+:root:not([data-look=now]) [data-book]:nth-child(3n) .ic{--cv:var(--c3)}
+:root:not([data-look=now]) [data-book] .ic::before{content:"";width:28px;height:28px;margin-left:5px;background:var(--foil);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+:root:not([data-look=now]) [data-book]{padding-block:12px}
+/* украшение под названием главы */
+:root:not([data-look=now]) .story-t::after{content:"";display:block;height:14px;margin:8px auto 0;width:150px;background:currentColor;-webkit-mask:var(--orn) center/contain no-repeat;mask:var(--orn) center/contain no-repeat}
+/* кружки тем */
+.thmrow{display:flex;align-items:center;gap:12px;height:40px}
+.thm{display:flex;gap:8px}
+.thm button{width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);outline:2px solid var(--line);padding:0;flex:none}
+.thm button[aria-pressed=true]{outline-color:var(--ink)}
+.thm-name{font-weight:600;line-height:1.15;font-size:14px}
+
+/* ===== 1. ТЕРНОВЫЙ ЛЕС: хвоя и туман, ягода, лунное серебро; под шапкой — шипы ===== */
+:root[data-look=thorn]{
+  --bg:#e6ece8;--surface:#fbfdfb;--surface-2:#eff4f0;--ink:#16261f;--muted:#4f635a;--line:#c9d5cd;
+  --accent:#96204c;--accent-ink:#fff;--accent-soft:#f5dce5;--gold:#7c5a12;
+  --ok:#22683f;--ok-bg:#d9eddd;--warn:#b57d12;--warn-bg:#fbebc3;--warn-ink:#6b4600;--danger:#b3261e;--danger-bg:#fbe1dd;
+  --shadow:0 1px 2px rgba(12,40,28,.07),0 4px 14px rgba(12,40,28,.08);
+  --f-display:"Philosopher",Georgia,serif;--f-body:"Alegreya Sans","Segoe UI",sans-serif;--r:14px;
+  --band:#14362b;--band-ink:#e9f1ec;--mark:#f0b9cb;--page:var(--bg);--page-ink:var(--ink);--sprig:#7f9a8c;
+  --c1:#96204c;--c2:#1f5a46;--c3:#3a4a63;--foil:#f1dfe5;--logo:@@moon@@;--orn:@@vine@@}
+:root[data-look=thorn][data-theme=dark]{
+  --bg:#0b1512;--surface:#13211c;--surface-2:#1b2c26;--ink:#e6eee9;--muted:#9fb3a9;--line:#2d423a;
+  --accent:#f29ab7;--accent-ink:#2b0615;--accent-soft:#4a1f31;--gold:#dcc48a;
+  --ok:#7fcf9a;--ok-bg:#173524;--warn:#e9b44c;--warn-bg:#3b2e10;--warn-ink:#f6d28a;--danger:#ff8a7d;--danger-bg:#43201c;
+  --shadow:0 1px 2px rgba(0,0,0,.35);--band:#0f2a21;--sprig:#4d6a5d;--c1:#7d2445}
+:root[data-look=thorn]:is([data-palette=sage],[data-palette=blue]){--band:color-mix(in srgb,var(--accent) 78%,#000);--band-ink:#fff;--mark:#fff;--sprig:color-mix(in srgb,var(--accent) 50%,var(--surface));--c1:var(--accent);--c2:color-mix(in srgb,var(--warn) 65%,#000);--c3:color-mix(in srgb,var(--ink) 80%,var(--accent))}
+:root[data-look=thorn][data-palette=night]{--band:#3a2c70;--band-ink:#ece8ff;--mark:#ffc266;--sprig:#6a599e;--c1:#5b3fa8;--c2:#2d5a6b;--c3:#7a3d66}
+[data-look=thorn] body{font-size:16.5px;font-variant-numeric:lining-nums}
+[data-look=thorn] header::after{content:"";position:absolute;left:0;right:0;top:100%;height:13px;background:var(--band);-webkit-mask:@@thorns@@ 0 0/84px 14px repeat-x;mask:@@thorns@@ 0 0/84px 14px repeat-x;pointer-events:none}
+[data-look=thorn] main{padding-top:20px}
+[data-look=thorn] .brand{font-size:23px}
+[data-look=thorn] .tabs{padding-bottom:8px}
+[data-look=thorn] .tabs button{border-radius:12px;font-size:14px}
+[data-look=thorn] :is(.sec>h2,.modal h2){font-size:18px;font-weight:700}
+[data-look=thorn] .story-t{font-size:26px;font-weight:700}
+[data-look=thorn] .hnum{font-size:46px}
+[data-look=thorn] :is(.meta,.badge){font-size:13.5px}
+[data-look=thorn] :is(.btn,.toolbar input){border-radius:12px}
+[data-look=thorn] .rcard::before{content:"";position:absolute;inset:8px;z-index:0;background:var(--sprig);opacity:.75;pointer-events:none;
+  mask:@@sprig1@@ 0 0/92px no-repeat,@@sprig2@@ 100% 0/92px no-repeat,@@sprig3@@ 0 100%/92px no-repeat,@@sprig4@@ 100% 100%/92px no-repeat}
+[data-look=thorn] .rcard:not(:has(.rback[style*=hidden]))::before{mask-image:@@sprig1@@,@@sprig2@@,linear-gradient(transparent,transparent),linear-gradient(transparent,transparent)}
+
+/* ===== 2. КОЛОДА: слова — карты гадалки: рамка в две линии, у закрытой карты видна рубашка ===== */
+:root[data-look=deck]{
+  --bg:#f3e6e8;--surface:#fffafa;--surface-2:#f9eeef;--ink:#33121c;--muted:#7a5560;--line:#e5ccd1;
+  --accent:#7a1a34;--accent-ink:#fff;--accent-soft:#f3d6dc;--gold:#84551a;
+  --ok:#2c6a47;--ok-bg:#dcecdf;--warn:#b8791a;--warn-bg:#fcebc8;--warn-ink:#6e4500;--danger:#b8231f;--danger-bg:#fbe0db;
+  --shadow:0 1px 2px rgba(80,10,30,.07),0 4px 14px rgba(80,10,30,.09);
+  --f-display:"Yeseva One",Georgia,serif;--f-body:"Jost","Segoe UI",sans-serif;--r:10px;
+  --band:#5c1328;--band-ink:#fbe3d4;--mark:#e8b98a;--page:#fbe3d4;--page-ink:#4a0f20;--frame:#b98350;
+  --c1:#7a1a34;--c2:#2f3d5c;--c3:#5a4a1c;--foil:#efc79c;--logo:@@card@@;--orn:@@rhomb@@}
+:root[data-look=deck][data-theme=dark]{
+  --bg:#190a10;--surface:#26121a;--surface-2:#321a23;--ink:#f7e6e4;--muted:#c3a1a7;--line:#4a2b36;
+  --accent:#f0a68f;--accent-ink:#2d0b0a;--accent-soft:#542434;--gold:#e5bd8c;
+  --ok:#86cf9d;--ok-bg:#1b3626;--warn:#ecb554;--warn-bg:#3f2d10;--warn-ink:#fad48d;--danger:#ff8b80;--danger-bg:#4b1c1c;
+  --shadow:0 1px 2px rgba(0,0,0,.35);--band:#430d1d;--frame:#a87650}
+:root[data-look=deck]:is([data-palette=sage],[data-palette=blue]){--band:var(--accent);--band-ink:#fff;--mark:#fff;--page:var(--accent-soft);--page-ink:var(--ink);--frame:color-mix(in srgb,var(--accent) 55%,var(--surface));--c1:var(--accent);--c2:color-mix(in srgb,var(--warn) 65%,#000);--c3:color-mix(in srgb,var(--ink) 80%,var(--accent));--foil:#fff}
+:root[data-look=deck][data-palette=night]{--band:#3a2c70;--band-ink:#ece8ff;--mark:#ffc266;--page:#b28cff;--page-ink:#1b1433;--frame:#8d73cf;--c1:#5b3fa8;--c2:#2d5a6b;--c3:#7a3d66;--foil:#ffc266}
+[data-look=deck] body{font-size:15.5px}
+[data-look=deck] header{box-shadow:inset 0 -3px 0 var(--band),inset 0 -4px 0 var(--mark)}
+[data-look=deck] :is(.brand,.sec>h2,.modal h2,.hnum,.story-t,.acard h2){font-weight:400}
+[data-look=deck] .brand{font-size:22px}
+[data-look=deck] .tabs{padding-bottom:11px}
+[data-look=deck] .tabs button{border-radius:8px;font-weight:500;font-size:13.5px}
+[data-look=deck] :is(.sec>h2,.modal h2){font-size:17px}
+[data-look=deck] .story-t{font-size:25px}
+[data-look=deck] .rcard{border:1px solid var(--frame);border-radius:14px;padding:24px 22px}
+[data-look=deck] .rcard::before{content:"";position:absolute;inset:7px;border:1.5px solid var(--frame);border-radius:9px;pointer-events:none;
+  background:var(--sheen,none)}
+[data-look=deck] .rcard:has(.rback[style*=hidden])::after{content:"";position:absolute;z-index:0;left:24px;right:24px;top:118px;bottom:24px;border-radius:6px;border:1.5px solid var(--frame);
+  background:repeating-linear-gradient(45deg,transparent 0 9px,color-mix(in srgb,var(--frame) 70%,transparent) 9px 10px),repeating-linear-gradient(-45deg,transparent 0 9px,color-mix(in srgb,var(--frame) 70%,transparent) 9px 10px),var(--band)}
+[data-look=deck] .opt{border-color:var(--frame);border-radius:9px;outline:1px solid color-mix(in srgb,var(--frame) 55%,transparent);outline-offset:-5px}
+[data-look=deck] .opt.ok{outline-color:var(--ok)}[data-look=deck] .opt.bad{outline-color:var(--danger)}
+[data-look=deck] .opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-look=deck] .row:not([data-book]) .ic{width:36px;height:46px;border-radius:5px;background:var(--surface);border:1px solid var(--frame);box-shadow:inset 0 0 0 2px var(--surface),inset 0 0 0 3px color-mix(in srgb,var(--frame) 45%,transparent)}
+[data-look=deck] .row .ic .pic{width:26px;height:26px}
+[data-look=deck] :is(.btn,.toolbar input){border-radius:8px}
+
+/* ===== 3. ВИТРАЖ: окно таверны ночью: свинцовые переплёты и цветные стёкла ===== */
+:root[data-look=glass]{
+  --bg:#e4e8f1;--surface:#fdfdff;--surface-2:#eef1f7;--ink:#1c1f33;--muted:#555b77;--line:#c6cbdb;
+  --accent:#0c5f78;--accent-ink:#fff;--accent-soft:#cfe8ef;--gold:#7d5206;
+  --ok:#1f6b45;--ok-bg:#d6eddd;--warn:#c98612;--warn-bg:#ffebbd;--warn-ink:#6b4400;--danger:#b5243a;--danger-bg:#fbdfe3;
+  --shadow:none;--f-display:"El Messiri","Segoe UI",sans-serif;--f-body:"Fira Sans","Segoe UI",sans-serif;--r:8px;
+  --lead:#23263a;--band:#23263a;--band-ink:#f3f4fb;--page:#ffd27a;--page-ink:#23263a;
+  --j1:#ffb648;--j2:#ff8f80;--j3:#6fdba6;--j4:#6cc7f0;--j5:#c9a4ff;
+  --c1:#a3253c;--c2:#146b52;--c3:#4a3a9c;--foil:#ffe2a6;--logo:@@window@@;--orn:@@panes@@}
+:root[data-look=glass][data-theme=dark]{
+  --bg:#10121d;--surface:#1a1d2c;--surface-2:#24283b;--ink:#eceefa;--muted:#a9aecb;--line:#383d57;
+  --accent:#7fd0ea;--accent-ink:#06222c;--accent-soft:#1b4252;--gold:#f0c574;
+  --ok:#7ad6a3;--ok-bg:#163828;--warn:#f0b64e;--warn-bg:#402f0f;--warn-ink:#ffd88c;--danger:#ff8d98;--danger-bg:#481d28;
+  --lead:#4a506e;--band:#080a12}
+:root[data-look=glass]:is([data-palette=sage],[data-palette=blue]){--lead:var(--ink);--band:var(--ink);--band-ink:#fff;--page:var(--accent-soft);--page-ink:var(--ink);--j1:#ffcf7d;--j2:#ffb09c;--j3:#a9dfb0;--j4:#a3d4f5;--j5:#d3bdf7;--c1:var(--accent);--c2:color-mix(in srgb,var(--warn) 65%,#000);--c3:color-mix(in srgb,var(--danger) 80%,#000)}
+:root[data-look=glass][data-palette=night]{--lead:#6a599e;--band:#150f28;--band-ink:#ece8ff;--page:#b28cff;--page-ink:#1b1433}
+[data-look=glass] header{border-bottom:0}
+[data-look=glass] .brand{font-size:23px}
+[data-look=glass] .tabs{gap:3px;padding-bottom:7px}
+[data-look=glass] .tabs button{border-radius:5px;font-weight:500;background:color-mix(in srgb,var(--j) 20%,var(--band))}
+[data-look=glass] .tabs button[aria-pressed=true]{--tab-ic:var(--page-ink);font-weight:600}
+[data-look=glass] .tabs button{--tab-ic:var(--j)}
+[data-look=glass] [data-tab=today]{--j:var(--j1)}[data-look=glass] [data-tab=lessons]{--j:var(--j2)}[data-look=glass] [data-tab=words]{--j:var(--j3)}[data-look=glass] [data-tab=books]{--j:var(--j4)}[data-look=glass] [data-tab=songs]{--j:var(--j5)}
+[data-look=glass] .brand{--mark:var(--j1)}
+[data-look=glass] :is(.list,.hero,.stats span,.reader,.gram,.xbox,.opt,.btn,.toolbar input,.modal){border:2px solid var(--lead)}
+[data-look=glass] .row{border-top:2px solid var(--lead)}[data-look=glass] .row:first-child{border-top:0}
+[data-look=glass] :is(.btn,.toolbar input){border-radius:7px}
+[data-look=glass] :is(.sec>h2,.modal h2){font-size:18px;font-weight:600}
+[data-look=glass] .story-t{font-size:26px;font-weight:600}
+[data-look=glass] .hnum{font-size:44px}
+[data-look=glass] .rcard{border:2.5px solid var(--lead);border-radius:120px 120px 10px 10px;padding:26px 30px 24px}
+[data-look=glass] .rcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:13px;pointer-events:none;
+  background:repeating-conic-gradient(from 8deg at 50% 50%,var(--lead) 0 .8deg,var(--j1) .8deg 14deg,var(--lead) 14deg 14.8deg,var(--j2) 14.8deg 30deg,var(--lead) 30deg 30.8deg,var(--j4) 30.8deg 45deg,var(--lead) 45deg 45.8deg,var(--j3) 45.8deg 58deg,var(--lead) 58deg 58.8deg,var(--j5) 58.8deg 72deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}

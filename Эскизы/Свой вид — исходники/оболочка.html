@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таверна — темы и свой вид (эскиз)</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#2f3336;color:#f2f3f3;font:14px/1.3 "Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+#bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:9px 14px;background:#212426}
+.g{display:flex;gap:2px;padding:3px;border-radius:9px;background:#383d40}
+.g button{border:0;background:none;padding:6px 11px;border-radius:7px;white-space:nowrap}
+.g button[aria-pressed=true]{background:#f2f3f3;color:#1d2022;font-weight:600}
+:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.th{display:flex;gap:8px;align-items:center}
+.c{width:28px;height:28px;border-radius:50%;border:2px solid #212426;outline:2px solid transparent;padding:0}
+.c[aria-pressed=true]{outline-color:#fff}#thn{min-width:8.5em}
+#stage{flex:1;min-height:0;display:flex;gap:22px;justify-content:safe center;padding:10px 14px 14px;overflow:auto}
+.f{display:none;flex-direction:column;gap:7px;align-items:center;flex:none}.f h2{margin:0;font-size:15px;font-weight:600}
+.f iframe{border:0;border-radius:18px;background:#fff;width:390px;flex:1;min-height:0;max-height:844px}
+#stage.one .f.on,#stage.pc .f.on,#stage.all .f{display:flex}
+#stage.pc{padding:0}#stage.pc .f{width:100%;gap:0}#stage.pc h2{display:none}#stage.pc iframe{width:100%;max-height:none;border-radius:0}
+@media (max-width:760px){#bar{gap:6px;padding:6px}.g button{padding:6px 7px;font-size:12.5px}#stage{padding:0}#stage .f{width:100%}#stage .f h2{display:none}#stage iframe{width:100%;max-height:none;border-radius:0}#gS{overflow-x:auto;max-width:100%}.wide,#thn{display:none}}
+</style></head><body>
+<div id="bar">
+ <div class="g wide" id="gM" role="group" aria-label="Размер"><button data-v="all">Три рядом</button><button data-v="one">Телефон</button><button data-v="pc">Компьютер</button></div>
+ <div class="g" id="gL" role="group" aria-label="Вид"><button data-v="thorn">Терновый лес</button><button data-v="deck">Колода</button><button data-v="glass">Витраж</button></div>
+ <div class="th" id="gT" role="group" aria-label="Тема"></div>
+ <div class="g" id="gS" role="group" aria-label="Экран"><button data-v="today">Сегодня</button><button data-v="card0">Карточка</button><button data-v="card">Ответ</button><button data-v="lesson">Урок</button><button data-v="practice">Практика</button><button data-v="story">История</button><button data-v="book">Книга</button><button data-v="shelf">Полка</button><button data-v="words">Слова</button><button data-v="songs">Песни</button><button data-v="gear">⚙</button></div>
+</div>
+<div id="stage"></div>
+<script>
+window.DATA=__DATA__;
+const TPL=__TPL__;
+const LOOKS=[["thorn","1. Терновый лес","#14362b"],["deck","2. Колода","#5c1328"],["glass","3. Витраж","#23263a"]];
+const TH=[["light","Светлая"],["dark","Тёмная"],["old","Прежний вид","linear-gradient(135deg,#9a4b26 50%,#f3ece0 50%)"],["sage","Шалфей","#7d9a68"],["blue","Синяя","#2747a6"],["night","Фиолетовая ночь","#4b3a8a"]];
+const q=new URLSearchParams(location.hash.slice(1));
+const st={m:q.get("m")||(innerWidth>=1240?"all":"one"),l:q.get("l")||"thorn",t:q.get("t")||"light",s:q.get("s")||"today"};
+const $=s=>document.querySelector(s),fr={};
+LOOKS.forEach(([k,n])=>{const d=document.createElement("div");d.className="f";d.dataset.l=k;d.innerHTML=`<h2>${n}</h2><iframe title="${n}"></iframe>`;$("#stage").append(d);
+ const i=fr[k]=d.lastChild;i.srcdoc=TPL.replaceAll("__LOOK__",k);i.onload=()=>{dress(k);go(k)}});
+function dress(k){fr[k].contentWindow?.SK?.dress(st.t)}
+function go(k){fr[k].contentWindow?.SK?.go(st.s)}
+function draw(){
+ $("#stage").className=st.m;document.querySelectorAll(".f").forEach(f=>f.classList.toggle("on",f.dataset.l===st.l));
+ [["#gM","m"],["#gL","l"],["#gS","s"]].forEach(([g,p])=>document.querySelectorAll(g+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st[p]&&!(p==="l"&&st.m==="all"))));
+ const own=LOOKS.find(x=>x[0]===st.l)[2];
+ $("#gT").innerHTML=TH.map(([k,n,c])=>`<button class="c" data-v="${k}" title="${n}" aria-label="${n}" aria-pressed="${k===st.t}" style="background:${c||`linear-gradient(135deg,${own} 50%,${k==="dark"?"#15171a":"#fff"} 50%)`}"></button>`).join("")+`<span id="thn">${TH.find(x=>x[0]===st.t)[1]}</span>`;
+ LOOKS.forEach(([k])=>dress(k))}
+$("#bar").onclick=e=>{const b=e.target.closest("button");if(!b)return;const g=b.parentElement.id,v=b.dataset.v;
+ if(g==="gM")st.m=v;else if(g==="gL"){st.l=v;if(st.m==="all")st.m="one"}else if(g==="gT")st.t=v;else if(g==="gS"){st.s=v;LOOKS.forEach(([k])=>go(k))}
+ draw()};
+window.themeFrom=k=>{st.t=k;setTimeout(draw)};
+draw();
+</script></body></html>
